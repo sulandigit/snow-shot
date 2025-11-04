@@ -4,7 +4,7 @@ import {
 	type CaptureFullScreenResult,
 	type ImageBuffer,
 	ImageBufferType,
-	ImageEncoder,
+	type ImageEncoder,
 } from "@/types/commands/screenshot";
 
 export const switchAlwaysOnTop = async (windowId: number) => {
@@ -86,4 +86,46 @@ export const captureFullScreen = async (
 		correctColorFilter,
 	});
 	return result;
+};
+
+/**
+ * 捕获鼠标当前所在显示器的屏幕图像
+ * 
+ * 用于截图功能中获取用户当前显示器的完整屏幕内容。
+ * 该函数会自动检测鼠标位置并捕获对应显示器的图像数据，
+ * 返回编码后的图像缓冲区供后续处理使用。
+ * 
+ * @param encoder - 图像编码格式，支持 PNG 和 WebP 两种格式
+ * @returns 返回图像缓冲区对象，包含编码后的图像数据和元信息；如果捕获失败（如无屏幕内容）则返回 undefined
+ * 
+ * @example
+ * ```typescript
+ * import { ImageEncoder } from "@/types/commands/screenshot";
+ * 
+ * const imageBuffer = await captureCurrentMonitor(ImageEncoder.Png);
+ * if (imageBuffer) {
+ *   console.log('捕获成功，图像大小:', imageBuffer.buffer.byteLength);
+ *   console.log('编码格式:', imageBuffer.encoder);
+ * } else {
+ *   console.log('捕获失败');
+ * }
+ * ```
+ */
+export const captureCurrentMonitor = async (
+	encoder: ImageEncoder,
+): Promise<ImageBuffer | undefined> => {
+	const result = await invoke<ArrayBuffer>("capture_current_monitor", {
+		encoder,
+	});
+
+	if (result.byteLength === 0) {
+		return undefined;
+	}
+
+	return {
+		encoder,
+		data: new Blob([result]),
+		bufferType: ImageBufferType.Pixels,
+		buffer: result,
+	};
 };
