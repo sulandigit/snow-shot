@@ -1,87 +1,56 @@
-import { invoke } from "@tauri-apps/api/core";
-import { Base64 } from "js-base64";
-import {
-	type ElementRect,
-	type ImageBuffer,
-	ImageBufferType,
-	type ImageEncoder,
-	type WindowElement,
-} from "@/types/commands/screenshot";
-import type { ImageFormat } from "@/types/utils/file";
-
 /**
- * 捕获鼠标所在位置的屏幕图像
+ * Commands 模块统一导出入口
+ * 
+ * 该文件作为 commands 模块的主入口，重新导出所有子模块的功能。
+ * 各个子模块按照职责分类：
+ * - core.ts: 核心功能（UI 元素检测、窗口管理、应用控制等）
+ * - screenshot.ts: 截图相关功能
+ * - file.ts: 文件操作功能
+ * - global_state.ts: 全局状态管理
+ * - hotLoadPage.ts: 热加载页面管理
+ * - httpServices.ts: HTTP 服务
+ * - listenKey.ts: 键盘监听
+ * - ocr.ts: OCR 文字识别
+ * - plugin.ts: 插件系统
+ * - scrollScreenshot.ts: 滚动截图
+ * - videoRecord.ts: 视频录制
+ * - webview.ts: WebView 相关功能
+ * 
+ * @module commands
  */
-export const captureCurrentMonitor = async (
-	encoder: ImageEncoder,
-): Promise<ImageBuffer | undefined> => {
-	const result = await invoke<ArrayBuffer>("capture_current_monitor", {
-		encoder,
-	});
 
-	if (result.byteLength === 0) {
-		return undefined;
-	}
+// 导出核心功能模块
+export * from "./core";
 
-	return {
-		encoder,
-		data: new Blob([result]),
-		bufferType: ImageBufferType.Pixels,
-		buffer: result,
-	};
-};
+// 导出截图功能模块
+export * from "./screenshot";
 
-export const getWindowElements = async () => {
-	const result = await invoke<WindowElement[]>("get_window_elements");
-	return result;
-};
+// 导出文件操作模块
+export * from "./file";
 
-export const initUiElementsCache = async () => {
-	const result = await invoke<void>("init_ui_elements_cache");
-	return result;
-};
+// 导出全局状态管理模块
+export * from "./global_state";
 
-export const initUiElements = async () => {
-	const result = await invoke<void>("init_ui_elements");
-	return result;
-};
+// 导出热加载页面管理模块
+export * from "./hotLoadPage";
 
-export const getElementFromPosition = async (
-	mouseX: number,
-	mouseY: number,
-) => {
-	const result = await invoke<ElementRect[]>("get_element_from_position", {
-		mouseX,
-		mouseY,
-	});
-	return result;
-};
+// 导出 HTTP 服务模块
+export * from "./httpServices";
 
-export const exitApp = async () => {
-	const result = await invoke<void>("exit_app");
-	return result;
-};
+// 导出键盘监听模块
+export * from "./listenKey";
 
-export const getMousePosition = async () => {
-	const result = await invoke<[number, number]>("get_mouse_position");
-	return result;
-};
+// 导出 OCR 文字识别模块
+export * from "./ocr";
 
-export const saveFile = async (
-	filePath: string,
-	data: ArrayBuffer | Uint8Array,
-	fileType: ImageFormat,
-) => {
-	const result = await invoke<void>("save_file", data, {
-		headers: {
-			"x-file-path": Base64.encode(filePath),
-			"x-file-type": Base64.encode(fileType),
-		},
-	});
-	return result;
-};
+// 导出插件系统模块
+export * from "./plugin";
 
-export const createDrawWindow = async () => {
-	const result = await invoke<void>("create_draw_window");
-	return result;
-};
+// 导出滚动截图模块
+export * from "./scrollScreenshot";
+
+// 导出视频录制模块
+export * from "./videoRecord";
+
+// 导出 WebView 相关功能模块
+export * from "./webview";
